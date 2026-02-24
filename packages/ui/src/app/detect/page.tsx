@@ -7,6 +7,27 @@ export default function DetectPage() {
   const [content, setContent] = useState('')
   const [result, setResult] = useState<any>(null)
   const [loading, setLoading] = useState(false)
+  const [fileName, setFileName] = useState('')
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    if (!file.name.endsWith('.txt')) {
+      alert('仅支持 .txt 文件')
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = (event) => {
+      setContent(event.target?.result as string)
+      setFileName(file.name)
+    }
+    reader.onerror = () => {
+      alert('文件读取失败，请重试')
+    }
+    reader.readAsText(file)
+  }
 
   const handleDetect = async () => {
     if (!content.trim()) return
@@ -45,13 +66,25 @@ export default function DetectPage() {
             />
           </div>
           
-          <button
-            onClick={handleDetect}
-            disabled={loading || !content.trim()}
-            className="px-6 py-2 bg-zinc-100 text-zinc-900 rounded-lg hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? '检测中...' : '开始检测'}
-          </button>
+          <div className="flex gap-3 items-center">
+            <label className="px-6 py-2 bg-zinc-800 text-zinc-100 rounded-lg hover:bg-zinc-700 cursor-pointer">
+              <input
+                type="file"
+                accept=".txt"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              {fileName ? `已选择: ${fileName}` : '📁 上传文件'}
+            </label>
+
+            <button
+              onClick={handleDetect}
+              disabled={loading || !content.trim()}
+              className="px-6 py-2 bg-zinc-100 text-zinc-900 rounded-lg hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? '检测中...' : '开始检测'}
+            </button>
+          </div>
           
           {result && (
             <div className="p-6 bg-zinc-900 border border-zinc-800 rounded-lg space-y-4">
